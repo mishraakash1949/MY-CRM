@@ -1,831 +1,181 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Wedding Vendor Sales CRM - Pro Suite</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    body { font-family: 'Inter', sans-serif; background-color: #0f172a; }
-    .custom-scrollbar::-webkit-scrollbar { height: 6px; width: 6px; }
-    .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
-    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-    @keyframes popIn { 0% { transform: scale(0.96); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
-    .animate-pop { animation: popIn 0.15s ease-out forwards; }
-    .kanban-card { cursor: grab; transition: transform 0.15s ease, box-shadow 0.15s ease; }
-    .kanban-card:active { cursor: grabbing; }
-    .kanban-card.dragging { opacity: 0.35; transform: scale(0.97); }
-    .drag-over { background-color: #e2e8f0 !important; border: 2px dashed #3b82f6 !important; }
-    .sidebar-link.active { background-color: #3b82f6; color: #ffffff; font-weight: 600; }
-    .sidebar-link { transition: all 0.15s ease; }
-  </style>
-</head>
-<body class="bg-slate-100 text-slate-800 min-h-screen flex antialiased">
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wedding Vendor Sales CRM</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>body{font-family:Manrope,system-ui,sans-serif}dialog{margin:auto}.kcol.over{outline:2px dashed #9f1239;outline-offset:-2px}</style></head>
+<body class="bg-slate-50 text-slate-800 antialiased">
 
-  <!-- SIDEBAR NAVIGATION -->
-  <aside class="w-64 bg-slate-900 text-slate-300 flex flex-col shrink-0 min-h-screen border-r border-slate-800 select-none">
-    <div class="h-16 flex items-center justify-between px-5 border-b border-slate-800">
-      <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-lg bg-blue-600 text-white font-black text-sm flex items-center justify-center shadow-sm">W</div>
-        <div>
-          <h2 class="text-xs font-bold text-white uppercase leading-tight">Wedding CRM</h2>
-          <span id="sidebarRoleTag" class="text-[10px] text-emerald-400 font-semibold">Admin Workspace</span>
-        </div>
-      </div>
-      <button id="quickLockToggleBtn" class="text-xs text-slate-400 hover:text-white transition p-1" title="Switch Role">🔒</button>
-    </div>
+<div id="auth" class="hidden min-h-screen flex items-center justify-center p-4">
+<form id="authForm" class="w-full max-w-sm bg-white rounded-2xl border border-slate-200 p-7 shadow-sm space-y-4">
+<div><h1 id="at" class="text-xl font-extrabold text-slate-900"></h1><p id="as" class="text-sm text-slate-500 mt-1"></p></div>
+<input id="au" placeholder="Username" autocomplete="username" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+<input id="ap" type="password" placeholder="Password" autocomplete="current-password" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+<p id="ae" class="hidden text-sm text-red-600"></p>
+<button id="ab" class="w-full py-2.5 rounded-lg bg-rose-800 hover:bg-rose-900 text-white text-sm font-semibold"></button>
+<button type="button" data-act="cfg" class="text-xs text-slate-500 underline">Connect cloud sync</button>
+</form></div>
 
-    <nav class="flex-1 px-3 py-4 space-y-1.5 text-xs font-medium overflow-y-auto">
-      <div class="px-2 pb-1 text-[10px] uppercase font-bold text-slate-500 tracking-wider">Operations</div>
-      <button id="sideNavPipelineBtn" type="button" class="sidebar-link active w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-slate-800 hover:text-white text-left">
-        <span class="flex-1 font-semibold">Deals Pipeline</span>
-        <span id="sidePipelineCount" class="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-800 text-slate-300 font-bold">0</span>
-      </button>
-      
-      <!-- ADMIN CONTROLS -->
-      <div id="adminNavSection" class="pt-3 space-y-1.5">
-        <div class="px-2 pb-1 text-[10px] uppercase font-bold text-slate-500 tracking-wider">Admin Controls</div>
-        <button id="sideNavFinanceBtn" type="button" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-slate-800 hover:text-white text-left">
-          <span class="flex-1 font-semibold">Finances & 10% Comm</span>
-        </button>
-        <button id="sideNavVendorsBtn" type="button" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-slate-800 hover:text-white text-left">
-          <span class="flex-1">Manage Vendors (<span id="sideVendorCount">0</span>)</span>
-        </button>
-      </div>
+<div id="app" class="hidden min-h-screen flex">
+<aside class="hidden md:flex w-60 shrink-0 bg-slate-900 text-slate-300 flex-col h-screen sticky top-0">
+<div class="px-5 h-16 flex items-center gap-3 border-b border-white/10"><div class="w-8 h-8 rounded-lg bg-rose-800 text-white font-extrabold flex items-center justify-center">W</div><div class="text-sm font-bold text-white leading-tight">Wedding Sales<br><span class="font-medium text-slate-400 text-xs">CRM</span></div></div>
+<nav id="nav" class="flex-1 p-3 space-y-1 text-sm"></nav>
+<div class="p-4 border-t border-white/10 text-sm"><div id="me" class="font-semibold text-white truncate"></div><div id="mr" class="text-xs text-slate-400 mb-2"></div><button data-act="out" class="text-xs text-slate-400 hover:text-white underline">Sign out</button></div>
+</aside>
+<main class="flex-1 min-w-0">
+<header class="h-16 bg-white border-b border-slate-200 px-4 md:px-6 flex items-center justify-between gap-3 sticky top-0 z-10">
+<div class="flex items-center gap-3 min-w-0"><select id="mn" class="md:hidden border border-slate-300 rounded-lg text-sm px-2 py-1.5"></select><h1 id="pt" class="text-lg font-extrabold text-slate-900 hidden md:block"></h1>
+<select id="ws" class="border border-slate-300 rounded-lg text-sm px-3 py-1.5 font-medium max-w-[200px]"></select></div>
+<div class="flex items-center gap-2"><span id="sb" class="px-2.5 py-1 rounded-full text-xs font-semibold"></span><button id="nl" data-act="newlead" class="px-4 py-2 rounded-lg bg-rose-800 hover:bg-rose-900 text-white text-sm font-semibold">New lead</button></div>
+</header>
+<div id="page" class="p-4 md:p-6"></div>
+</main></div>
 
-      <div class="pt-3">
-        <button id="sideNavLostBtn" type="button" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-slate-800 hover:text-white text-left">
-          <span class="flex-1">Lost Archive</span>
-          <span id="sideLostCount" class="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-800 text-slate-400">0</span>
-        </button>
-      </div>
-    </nav>
+<dialog id="ld" class="rounded-2xl p-0 w-full max-w-xl backdrop:bg-slate-900/50"><form id="lf" class="p-6">
+<h3 id="ldt" class="text-lg font-bold text-slate-900 mb-4"></h3><div id="lfs" class="grid grid-cols-2 gap-3"></div>
+<div class="flex justify-between items-center mt-5 pt-4 border-t border-slate-100"><button type="button" id="lbtn" data-act="lostfromedit" class="text-sm font-semibold text-red-600 hover:bg-red-50 px-3 py-2 rounded-lg">Mark as lost</button>
+<div class="flex gap-2"><button type="button" data-act="close" class="px-4 py-2 text-sm font-medium text-slate-600">Cancel</button><button class="px-5 py-2 rounded-lg bg-rose-800 hover:bg-rose-900 text-white text-sm font-semibold">Save lead</button></div></div></form></dialog>
 
-    <!-- ROLE SWITCHER -->
-    <div class="p-3 border-t border-slate-800 bg-slate-950/50">
-      <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
-        <div class="flex items-center justify-between">
-          <span class="text-[10px] uppercase font-bold text-slate-400">Mode</span>
-          <span id="rolePillStatus" class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400">Admin</span>
-        </div>
-        <div class="grid grid-cols-2 gap-1.5 pt-1">
-          <button id="roleToSalesBtn" type="button" class="py-1 px-2 rounded text-[11px] font-semibold bg-slate-800 text-slate-200">Sales Closer</button>
-          <button id="roleToAdminBtn" type="button" class="py-1 px-2 rounded text-[11px] font-bold bg-blue-600 text-white">Admin</button>
-        </div>
-      </div>
-    </div>
-  </aside>
+<dialog id="lo" class="rounded-2xl p-0 w-full max-w-sm backdrop:bg-slate-900/50"><form id="lof" class="p-6 space-y-3">
+<h3 class="text-lg font-bold text-slate-900">Mark as lost</h3><p id="los" class="text-sm text-slate-500"></p>
+<select id="lr" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></select>
+<textarea id="lm" rows="2" placeholder="Remarks" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></textarea>
+<div class="flex justify-end gap-2"><button type="button" data-act="close" class="px-4 py-2 text-sm text-slate-600">Cancel</button><button class="px-5 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-semibold">Move to archive</button></div></form></dialog>
 
-  <!-- MAIN CONTENT -->
-  <main class="flex-1 flex flex-col min-w-0 min-h-screen overflow-y-auto">
-    <header class="h-16 bg-white border-b border-slate-200 px-6 flex items-center justify-between shrink-0 shadow-2xs">
-      <div class="flex items-center gap-3">
-        <span class="text-xs font-semibold uppercase text-slate-500">Workspace:</span>
-        <select id="vendorWorkspaceSelect" class="bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-bold text-slate-900 focus:outline-none cursor-pointer"></select>
-      </div>
+<dialog id="vd" class="rounded-2xl p-0 w-full max-w-sm backdrop:bg-slate-900/50"><form id="vf" class="p-6 space-y-3">
+<h3 id="vdt" class="text-lg font-bold text-slate-900"></h3>
+<input id="vnm" required placeholder="Vendor name" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"><select id="vct" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></select>
+<div class="flex justify-end gap-2"><button type="button" data-act="close" class="px-4 py-2 text-sm text-slate-600">Cancel</button><button class="px-5 py-2 rounded-lg bg-rose-800 hover:bg-rose-900 text-white text-sm font-semibold">Save vendor</button></div></form></dialog>
 
-      <div class="flex items-center gap-2.5">
-        <span id="syncStatusIndicator" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">🟢 Sync Ready</span>
-        <button id="exportCsvBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-50 text-slate-700">Export</button>
-        <label class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 cursor-pointer">
-          Import <input type="file" id="importCsvInput" accept=".json, .csv" class="hidden">
-        </label>
-        <button id="headerAddVendorBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-dashed border-slate-300 bg-white hover:bg-slate-50 text-slate-700">+ Vendor</button>
-        <button id="toolbarAddLeadBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-xs">+ New Lead</button>
-      </div>
-    </header>
+<dialog id="cfg" class="rounded-2xl p-0 w-full max-w-sm backdrop:bg-slate-900/50"><form id="cf" class="p-6 space-y-3">
+<h3 class="text-lg font-bold text-slate-900">Cloud sync</h3><p class="text-xs text-slate-500">Your JSONBin details are saved only in this browser, not in the file. Leave blank to work offline.</p>
+<input id="cb" placeholder="Bin ID" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"><select id="ct" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"><option value="master">Master key</option><option value="access">Access key (read and update)</option></select>
+<input id="ck" type="password" placeholder="Key" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+<div class="flex justify-end gap-2"><button type="button" data-act="close" class="px-4 py-2 text-sm text-slate-600">Cancel</button><button class="px-5 py-2 rounded-lg bg-rose-800 hover:bg-rose-900 text-white text-sm font-semibold">Save and sync</button></div></form></dialog>
 
-    <div class="p-6 space-y-5 flex-1">
-      
-      <!-- PIPELINE SECTION -->
-      <div id="pipelinePageSection" class="space-y-4">
-        <!-- METRICS -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          <div class="bg-white px-3 py-2 rounded-lg border border-slate-200 flex items-center justify-between shadow-2xs">
-            <span class="text-[11px] font-semibold text-slate-500 uppercase">Leads</span>
-            <span id="statTotalContacts" class="text-sm font-bold text-slate-900 font-mono">0</span>
-          </div>
-          <div class="bg-white px-3 py-2 rounded-lg border border-slate-200 flex items-center justify-between shadow-2xs">
-            <span class="text-[11px] font-semibold text-slate-500 uppercase">Pipeline</span>
-            <span id="statPipelineValue" class="text-sm font-bold text-indigo-600 font-mono">₹0</span>
-          </div>
-          <div class="bg-white px-3 py-2 rounded-lg border border-slate-200 flex items-center justify-between shadow-2xs">
-            <span class="text-[11px] font-semibold text-slate-500 uppercase">Won</span>
-            <span id="statWonCount" class="text-sm font-bold text-emerald-600 font-mono">0</span>
-          </div>
-          <div class="bg-white px-3 py-2 rounded-lg border border-slate-200 flex items-center justify-between shadow-2xs">
-            <span class="text-[11px] font-semibold text-slate-500 uppercase">Due Today</span>
-            <span id="statFollowUpsDue" class="text-sm font-bold text-amber-600 font-mono">0</span>
-          </div>
-        </div>
+<input type="file" id="imp" accept=".json" class="hidden"><div id="toast" class="fixed bottom-5 right-5 z-50 space-y-2"></div>
 
-        <!-- TABLE / KANBAN CONTAINER -->
-        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="p-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div class="flex items-center gap-3">
-              <h2 id="currentWorkspaceHeading" class="text-base font-bold text-slate-900">All Inquiries</h2>
-              <div class="inline-flex items-center rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-xs">
-                <button id="toggleTableBtn" type="button" class="px-2.5 py-1 rounded-md font-semibold bg-white text-slate-900 shadow-xs">Table</button>
-                <button id="toggleKanbanBtn" type="button" class="px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900">Kanban</button>
-              </div>
-            </div>
-            <div class="flex items-center gap-2">
-              <select id="sortBySelect" class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white font-medium">
-                <option value="date_asc">Sort: Event Date (Nearest)</option>
-                <option value="value_desc">Sort: Value (High to Low)</option>
-                <option value="name_asc">Sort: Client Name (A-Z)</option>
-              </select>
-              <select id="stageFilterSelect" class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white font-medium">
-                <option value="ALL">All Stages</option>
-                <option value="Lead In">Lead In</option>
-                <option value="Contact Made">Contact Made</option>
-                <option value="Follow Up">Follow Up</option>
-                <option value="Meeting Scheduled">Meeting Scheduled</option>
-                <option value="Contract Shared">Contract Shared</option>
-                <option value="Won">Won</option>
-              </select>
-              <input type="text" id="searchInput" placeholder="Search client, phone, venue..." class="px-3 py-1.5 text-xs border border-slate-300 rounded-lg w-44">
-            </div>
-          </div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=new Date().toLocaleDateString('en-CA'),money=n=>'₹'+(Number(n)||0).toLocaleString('en-IN');
+const fmt=d=>d?new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'No date';
+const ST=['Lead In','Contact Made','Follow Up','Meeting Scheduled','Need to Send Quote','Quote Sent','Contract Shared','Won'];
+const SC={'Lead In':'bg-slate-100 text-slate-700','Contact Made':'bg-sky-100 text-sky-800','Follow Up':'bg-amber-100 text-amber-800','Meeting Scheduled':'bg-violet-100 text-violet-800','Need to Send Quote':'bg-orange-100 text-orange-800','Quote Sent':'bg-indigo-100 text-indigo-800','Contract Shared':'bg-teal-100 text-teal-800','Won':'bg-emerald-100 text-emerald-800'};
+const EV=['Wedding','Pre Wedding','Engagement','Birthday','Other'],CAT=['Photographer','Makeup Artist','Decorator','Planner','Venue','Other'],RS=['Budget Constraint','Booked Competitor','Ghost / Unresponsive','Date Unavailable','Other'],RATE=.1;
+const IN='w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-800/30 focus:border-rose-800';
+const BP='px-4 py-2 rounded-lg bg-rose-800 hover:bg-rose-900 text-white text-sm font-semibold',BS='px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-sm font-medium';
+const TPL={'Need to Send Quote':'Hi {n}, thank you for your interest. We are preparing your quote for the {e} and will share it shortly.','Quote Sent':'Hi {n}, checking if you had a chance to look at the quote for your {e}. Happy to answer questions or adjust it.','Follow Up':'Hi {n}, following up on your {e} enquiry. Are you still planning to go ahead?','Meeting Scheduled':'Hi {n}, confirming our meeting about your {e}. Please let me know if the time still works.'};
+const lj=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const norm=d=>{const f=a=>(a||[]).map(x=>({u:0,...x})),o={vendors:f(d.vendors),contacts:f(d.contacts),users:f(d.users)};f(d.lost).forEach(x=>o.contacts.push({...x,lost:true}));return o};
+const mg=(x,y)=>{const m=new Map(x.map(i=>[i.id,i]));y.forEach(i=>{const j=m.get(i.id);if(!j||(i.u||0)>(j.u||0))m.set(i.id,i)});return[...m.values()]};
+let cfg=lj('crm_cfg',{}),page='pipeline',ws='ALL',vw='t',cur=null,cv=null,dragId=null,me=lj('crm_me',null);
+let D=lj('crm2',null)||norm({vendors:lj('crm_vendors',[]),contacts:lj('crm_contacts',[]),lost:lj('crm_lost',[])});
+if(!D.vendors.length&&!cfg.bin)D.vendors=[{id:'v1',name:'The Wedding Shaire',category:'Photographer',u:0},{id:'v2',name:'wetherealstory',category:'Photographer',u:0}];
+const live=a=>a.filter(x=>!x.gone),byId=(a,id)=>a.find(x=>x.id==id),tc=o=>(o.u=Date.now(),o),store=()=>localStorage.setItem('crm2',JSON.stringify(D));
+const vn=c=>(byId(D.vendors,c.vendorId)||{}).name||c.vendorName||'Unassigned',isAdmin=()=>me&&me.role=='admin';
+const leads=()=>live(D.contacts).filter(c=>!c.lost&&(ws=='ALL'||c.vendorId==ws)),lostL=()=>live(D.contacts).filter(c=>c.lost);
+const isDue=c=>c.stage!='Won'&&c.followUpDate&&c.followUpDate<=today;
+const chip=s=>`<span class="px-2 py-0.5 rounded-md text-xs font-semibold ${SC[s]||SC['Lead In']}">${esc(s)}</span>`;
+function toast(t,bad){const d=document.createElement('div');d.className='px-4 py-2.5 rounded-lg text-sm font-medium text-white shadow-lg '+(bad?'bg-red-600':'bg-slate-900');d.textContent=t;$('#toast').append(d);setTimeout(()=>d.remove(),3200)}
+function badge(t,c){const b=$('#sb');b.textContent=t;b.className=`px-2.5 py-1 rounded-full text-xs font-semibold bg-${c}-100 text-${c}-800`}
+function fb(c){if(c.stage=='Won'||!c.followUpDate)return['No follow-up','bg-slate-100 text-slate-500'];const d=Math.round((new Date(c.followUpDate)-new Date(today))/864e5);if(d<0)return[`Overdue ${-d}d`,'bg-red-100 text-red-700'];if(d==0)return['Due today','bg-emerald-100 text-emerald-800'];return d<=3?[`In ${d} days`,'bg-amber-100 text-amber-800']:[fmt(c.followUpDate),'bg-slate-100 text-slate-600']}
+function wa(c){let p=(c.phone||'').replace(/\D/g,'');if(!p)return'';if(p.length==10)p='91'+p;const m=(TPL[c.stage]||'Hi {n}, thank you for reaching out about your {e}. How can we help?').replace('{n}',(c.name||'').split(' ')[0]).replace('{e}',(c.eventType||'event').toLowerCase());return`<a data-act="none" target="_blank" rel="noopener" href="https://wa.me/${p}?text=${encodeURIComponent(m)}" class="px-2 py-1 rounded-md bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold">WhatsApp</a>`}
 
-          <!-- TABLE VIEW -->
-          <div id="tableViewContainer" class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr class="bg-slate-50 text-slate-500 uppercase border-b border-slate-200 font-semibold">
-                  <th class="py-3 px-4">Client, Phone & Insta</th>
-                  <th class="py-3 px-4">Event & Vendor</th>
-                  <th class="py-3 px-4">Venue & Date</th>
-                  <th class="py-3 px-4">Follow-Up</th>
-                  <th class="py-3 px-4">Stage</th>
-                  <th class="py-3 px-4 text-right">Value</th>
-                  <th class="py-3 px-4 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody id="contactsTableBody" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
+/* cloud sync: merges by record id and latest update, so two people editing no longer overwrite each other */
+async function api(m,b){const r=await fetch('https://api.jsonbin.io/v3/b/'+cfg.bin+(m=='GET'?'/latest':''),{method:m,headers:{'Content-Type':'application/json',[cfg.type=='access'?'X-Access-Key':'X-Master-Key']:cfg.key},body:b&&JSON.stringify(b)});if(!r.ok)throw 0;return m=='GET'?(await r.json()).record||{}:0}
+async function sync(push){if(!cfg.bin||!cfg.key)return badge('Local only','slate');try{badge('Syncing…','amber');const r=norm(await api('GET'));D={vendors:mg(D.vendors,r.vendors),contacts:mg(D.contacts,r.contacts),users:mg(D.users,r.users)};store();if(push)await api('PUT',D);badge('Synced','emerald');me?render():showAuth()}catch{badge('Sync failed','red')}}
+function save(){store();render();sync(1)}
 
-          <!-- KANBAN VIEW -->
-          <div id="kanbanViewContainer" class="hidden p-4 bg-slate-50/60 overflow-x-auto">
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3.5 custom-scrollbar min-w-[1100px]">
-              <div class="kanban-col bg-slate-100/80 rounded-xl p-3 border border-slate-200 flex flex-col h-[600px]" data-stage="Lead In" id="kCol-Lead In">
-                <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-200 text-xs font-bold text-slate-800"><span>Lead In</span><span class="k-count bg-white px-1.5 py-0.5 rounded text-[10px]">0</span></div>
-                <div class="k-cards space-y-2.5 flex-1 overflow-y-auto"></div>
-              </div>
-              <div class="kanban-col bg-slate-100/80 rounded-xl p-3 border border-slate-200 flex flex-col h-[600px]" data-stage="Contact Made" id="kCol-Contact Made">
-                <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-200 text-xs font-bold text-slate-800"><span>Contact Made</span><span class="k-count bg-white px-1.5 py-0.5 rounded text-[10px]">0</span></div>
-                <div class="k-cards space-y-2.5 flex-1 overflow-y-auto"></div>
-              </div>
-              <div class="kanban-col bg-slate-100/80 rounded-xl p-3 border border-slate-200 flex flex-col h-[600px]" data-stage="Follow Up" id="kCol-Follow Up">
-                <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-200 text-xs font-bold text-slate-800"><span>Follow Up</span><span class="k-count bg-white px-1.5 py-0.5 rounded text-[10px]">0</span></div>
-                <div class="k-cards space-y-2.5 flex-1 overflow-y-auto"></div>
-              </div>
-              <div class="kanban-col bg-slate-100/80 rounded-xl p-3 border border-slate-200 flex flex-col h-[600px]" data-stage="Meeting Scheduled" id="kCol-Meeting Scheduled">
-                <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-200 text-xs font-bold text-slate-800"><span>Meeting Set</span><span class="k-count bg-white px-1.5 py-0.5 rounded text-[10px]">0</span></div>
-                <div class="k-cards space-y-2.5 flex-1 overflow-y-auto"></div>
-              </div>
-              <div class="kanban-col bg-slate-100/80 rounded-xl p-3 border border-slate-200 flex flex-col h-[600px]" data-stage="Contract Shared" id="kCol-Contract Shared">
-                <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-200 text-xs font-bold text-slate-800"><span>Contract Shared</span><span class="k-count bg-white px-1.5 py-0.5 rounded text-[10px]">0</span></div>
-                <div class="k-cards space-y-2.5 flex-1 overflow-y-auto"></div>
-              </div>
-              <div class="kanban-col bg-emerald-50/70 rounded-xl p-3 border border-emerald-200 flex flex-col h-[600px]" data-stage="Won" id="kCol-Won">
-                <div class="flex items-center justify-between pb-2 mb-2 border-b border-emerald-200 text-xs font-bold text-emerald-900"><span>Won Deals</span><span class="k-count bg-white px-1.5 py-0.5 rounded text-[10px]">0</span></div>
-                <div class="k-cards space-y-2.5 flex-1 overflow-y-auto"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+/* login */
+const hash=async(p,s)=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s+':'+p)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+function showAuth(){$('#app').classList.add('hidden');$('#auth').classList.remove('hidden');const f=!live(D.users).length;$('#at').textContent=f?'Create admin account':'Sign in';$('#as').textContent=f?'This first account manages vendors, finances and your team.':'Wedding Vendor Sales CRM';$('#ab').textContent=f?'Create account':'Sign in'}
+function enter(u){me={id:u.id,name:u.name,role:u.role};localStorage.setItem('crm_me',JSON.stringify(me));$('#auth').classList.add('hidden');$('#app').classList.remove('hidden');setPage('pipeline');sync()}
+function logout(){me=null;localStorage.removeItem('crm_me');$('#ap').value='';showAuth()}
+$('#authForm').onsubmit=async e=>{e.preventDefault();const n=$('#au').value.trim(),p=$('#ap').value,er=$('#ae'),us=live(D.users),bad=t=>{er.textContent=t;er.classList.remove('hidden')};er.classList.add('hidden');
+if(!us.length){if(p.length<6)return bad('Use a password with at least 6 characters.');const salt=crypto.randomUUID(),u=tc({id:'u'+Date.now(),name:n,role:'admin',salt,hash:await hash(p,salt)});D.users.push(u);store();sync(1);enter(u)}
+else{const u=us.find(x=>x.name.toLowerCase()==n.toLowerCase());if(!u||u.hash!=await hash(p,u.salt))return bad('Wrong username or password.');enter(u)}};
 
-      <!-- FINANCES SECTION -->
-      <div id="financePageSection" class="hidden space-y-6">
-        <div class="bg-gradient-to-r from-slate-900 to-indigo-950 rounded-2xl p-6 text-white shadow-md">
-          <h2 class="text-xl font-bold">Financial Accounts & 10% Commission Hub</h2>
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-6 pt-5 border-t border-slate-800 text-xs">
-            <div><span class="text-slate-400 uppercase">Total Contracted</span><div id="finGrossVolume" class="text-2xl font-bold mt-1">₹0</div></div>
-            <div><span class="text-indigo-300 uppercase">Agency Comm (10%)</span><div id="finAgencyComm" class="text-2xl font-bold text-indigo-400 mt-1">₹0</div></div>
-            <div><span class="text-emerald-400 uppercase">Advance Collected</span><div id="finAdvanceCollected" class="text-2xl font-bold text-emerald-400 mt-1">₹0</div></div>
-            <div><span class="text-amber-400 uppercase">Pending Due</span><div id="finPendingDue" class="text-2xl font-bold text-amber-400 mt-1">₹0</div></div>
-          </div>
-        </div>
-      </div>
+/* pages */
+const PG={
+pipeline:{t:'Pipeline',h:()=>`<div id="stats" class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5"></div>
+<div class="bg-white rounded-xl border border-slate-200"><div class="p-4 flex flex-wrap gap-2 items-center border-b border-slate-200">
+<div id="vt" class="inline-flex rounded-lg bg-slate-100 p-0.5 text-sm"><button data-act="vt" data-v="t">Table</button><button data-act="vt" data-v="k">Kanban</button></div>
+<input id="q" data-f placeholder="Search name, phone, venue, Instagram" class="${IN} !w-64">
+<select id="fs" data-f class="${IN} !w-auto"><option value="ALL">All stages</option>${ST.map(s=>`<option>${s}</option>`).join('')}</select>
+<select id="fu" data-f class="${IN} !w-auto"><option value="">Any follow-up</option><option value="due">Due or overdue</option></select>
+<select id="so" data-f class="${IN} !w-auto"><option value="d">Nearest event date</option><option value="v">Highest value</option><option value="n">Client name</option></select></div>
+<div id="tv" class="overflow-x-auto"><table class="w-full text-left text-sm"><thead><tr class="bg-slate-50 text-xs font-semibold text-slate-500 border-b border-slate-200"><th class="px-4 py-3">Client</th><th class="px-4 py-3">Event and vendor</th><th class="px-4 py-3">Venue and date</th><th class="px-4 py-3">Follow-up</th><th class="px-4 py-3">Stage</th><th class="px-4 py-3 text-right">Value</th><th class="px-4 py-3 text-right">Actions</th></tr></thead><tbody id="tb" class="divide-y divide-slate-100"></tbody></table></div>
+<div id="kv" class="hidden p-4 overflow-x-auto"></div></div>`,
+u(){const all=leads(),op=all.filter(c=>c.stage!='Won');
+$('#stats').innerHTML=[['Open leads',op.length,''],['Pipeline value',money(op.reduce((s,c)=>s+(+c.value||0),0)),'text-rose-800'],['Won deals',all.length-op.length,'text-emerald-700'],['Follow-ups due',op.filter(isDue).length,'text-amber-700','due']].map(([l,v,c,a])=>`<div ${a?`data-act="${a}"`:''} class="bg-white rounded-xl border border-slate-200 p-4 ${a?'cursor-pointer hover:border-slate-300':''}"><div class="text-sm text-slate-500">${l}</div><div class="text-2xl font-extrabold mt-1 ${c}">${v}</div></div>`).join('');
+const q=$('#q').value.toLowerCase(),fs=$('#fs').value,fu=$('#fu').value,so=$('#so').value;
+const r=all.filter(c=>(fs=='ALL'||c.stage==fs)&&(fu!='due'||isDue(c))&&(!q||[c.name,c.phone,c.venue,c.insta].some(x=>(x||'').toLowerCase().includes(q))));
+r.sort((a,b)=>so=='v'?(+b.value||0)-(+a.value||0):so=='n'?(a.name||'').localeCompare(b.name||''):(a.weddingDate||'9999').localeCompare(b.weddingDate||'9999'));
+$('#tb').innerHTML=r.map(c=>{const[bt,bc]=fb(c);return`<tr data-act="edit" data-id="${c.id}" class="hover:bg-slate-50 cursor-pointer"><td class="px-4 py-3"><div class="font-semibold text-slate-900">${esc(c.name)}</div><div class="text-xs text-slate-500">${esc(c.phone||'No phone')}</div><div class="text-xs text-slate-500">${esc(c.insta||'')}</div></td>
+<td class="px-4 py-3"><div>${esc(c.eventType||'Wedding')}</div><div class="text-xs text-slate-500">${esc(vn(c))}</div></td><td class="px-4 py-3"><div>${esc(c.venue||'Venue not set')}</div><div class="text-xs text-slate-500">${fmt(c.weddingDate)}</div></td>
+<td class="px-4 py-3"><span class="px-2 py-0.5 rounded-md text-xs font-semibold ${bc}">${bt}</span></td><td class="px-4 py-3"><select data-act="none" data-stage="${c.id}" class="rounded-md border-0 text-xs font-semibold py-1 ${SC[c.stage]||''}">${ST.map(s=>`<option ${s==c.stage?'selected':''}>${s}</option>`).join('')}</select></td>
+<td class="px-4 py-3 text-right font-semibold">${money(c.value)}</td><td class="px-4 py-3 text-right space-x-1 whitespace-nowrap">${wa(c)}<button data-act="lost" data-id="${c.id}" class="px-2 py-1 rounded-md bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold">Lost</button></td></tr>`}).join('')||`<tr><td colspan="7" class="py-12 text-center text-slate-400">No leads match. Use New lead to add one.</td></tr>`;
+$('#kv').innerHTML=`<div class="flex gap-3 min-w-max">${ST.map(s=>{const l=r.filter(c=>c.stage==s);return`<div class="kcol w-64 shrink-0 rounded-xl bg-slate-100 p-3 h-[560px] flex flex-col" data-stage="${s}"><div class="flex justify-between items-center mb-2 text-sm font-bold">${chip(s)}<span class="text-xs text-slate-500">${l.length}</span></div><div class="flex-1 overflow-y-auto space-y-2">${l.map(c=>{const[bt,bc]=fb(c);return`<div class="kc bg-white rounded-lg border border-slate-200 p-3 space-y-1 cursor-grab hover:border-rose-300" draggable="true" data-act="edit" data-id="${c.id}"><div class="flex justify-between gap-2 text-sm font-semibold"><span class="truncate">${esc(c.name)}</span><span>${money(c.value)}</span></div><div class="text-xs text-slate-500">${esc(vn(c))}, ${esc(c.eventType||'Wedding')}</div><div class="text-xs text-slate-500">${esc(c.venue||'Venue not set')}, ${fmt(c.weddingDate)}</div><div class="flex justify-between items-center pt-1"><span class="px-1.5 py-0.5 rounded text-[11px] font-semibold ${bc}">${bt}</span>${wa(c)}</div></div>`}).join('')}</div></div>`}).join('')}</div>`;
+$('#tv').classList.toggle('hidden',vw!='t');$('#kv').classList.toggle('hidden',vw!='k');$$('#vt button').forEach(b=>b.className='px-3 py-1 rounded-md '+(b.dataset.v==vw?'bg-white shadow-sm font-semibold':'text-slate-600'))}},
+finance:{t:'Finance',h:()=>'<div id="fin" class="space-y-5"></div>',u(){const w=live(D.contacts).filter(c=>!c.lost&&c.stage=='Won'),S=(a,f)=>a.reduce((s,x)=>s+(+f(x)||0),0),bal=c=>Math.max(0,(+c.value||0)-(+c.advance||0)),g=S(w,c=>c.value),ad=S(w,c=>c.advance);
+$('#fin').innerHTML=`<div class="grid grid-cols-2 lg:grid-cols-4 gap-3">${[['Contracted value',money(g)],[`Agency commission (${RATE*100}%)`,money(g*RATE)],['Advance received',money(ad)],['Balance due',money(S(w,bal))]].map(([l,v])=>`<div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-sm text-slate-500">${l}</div><div class="text-2xl font-extrabold mt-1">${v}</div></div>`).join('')}</div>
+<div class="bg-white rounded-xl border border-slate-200 overflow-x-auto"><table class="w-full text-sm text-left"><thead><tr class="bg-slate-50 text-xs font-semibold text-slate-500"><th class="px-4 py-3">Vendor</th><th class="px-4 py-3 text-right">Won deals</th><th class="px-4 py-3 text-right">Contracted</th><th class="px-4 py-3 text-right">Commission</th><th class="px-4 py-3 text-right">Advance</th><th class="px-4 py-3 text-right">Balance</th></tr></thead><tbody class="divide-y divide-slate-100">${live(D.vendors).map(v=>{const x=w.filter(c=>c.vendorId==v.id),t=S(x,c=>c.value);return`<tr><td class="px-4 py-3 font-semibold">${esc(v.name)}</td><td class="px-4 py-3 text-right">${x.length}</td><td class="px-4 py-3 text-right">${money(t)}</td><td class="px-4 py-3 text-right">${money(t*RATE)}</td><td class="px-4 py-3 text-right">${money(S(x,c=>c.advance))}</td><td class="px-4 py-3 text-right">${money(S(x,bal))}</td></tr>`}).join('')}</tbody></table></div>
+<div class="bg-white rounded-xl border border-slate-200 overflow-x-auto"><div class="px-4 py-3 font-bold border-b border-slate-100">Won deals</div><table class="w-full text-sm text-left"><tbody class="divide-y divide-slate-100">${w.map(c=>`<tr data-act="edit" data-id="${c.id}" class="hover:bg-slate-50 cursor-pointer"><td class="px-4 py-3 font-semibold">${esc(c.name)}<div class="text-xs font-normal text-slate-500">${esc(vn(c))}</div></td><td class="px-4 py-3 text-right">${money(c.value)}</td><td class="px-4 py-3 text-right text-emerald-700">${money(c.advance)} received</td><td class="px-4 py-3 text-right ${bal(c)?'text-amber-700':'text-slate-400'}">${money(bal(c))} due</td></tr>`).join('')||'<tr><td class="px-4 py-8 text-center text-slate-400">No won deals yet.</td></tr>'}</tbody></table></div>`}},
+vendors:{t:'Vendors',h:()=>`<div class="flex justify-between items-center mb-4"><p class="text-sm text-slate-500">The businesses whose leads you sell for.</p><button data-act="vnew" class="${BP}">Add vendor</button></div><div id="vl" class="grid gap-3 md:grid-cols-2"></div>`,u(){$('#vl').innerHTML=live(D.vendors).map(v=>{const n=live(D.contacts).filter(c=>c.vendorId==v.id);return`<div class="bg-white rounded-xl border border-slate-200 p-4 flex justify-between items-center gap-3"><div><div class="font-bold text-slate-900">${esc(v.name)}</div><div class="text-sm text-slate-500">${esc(v.category)}: ${n.filter(c=>!c.lost).length} open, ${n.filter(c=>!c.lost&&c.stage=='Won').length} won</div></div><div class="flex gap-2"><button data-act="vedit" data-id="${v.id}" class="${BS}">Edit</button><button data-act="vdel" data-id="${v.id}" class="px-3 py-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-sm font-semibold">Delete</button></div></div>`}).join('')}},
+lost:{t:'Lost archive',h:()=>`<div class="bg-white rounded-xl border border-slate-200"><div class="p-4 flex flex-wrap gap-2 border-b border-slate-200"><input id="lq" data-f placeholder="Search name, phone, vendor, remarks" class="${IN} !w-72"><select id="lrf" data-f class="${IN} !w-auto"><option value="">All reasons</option>${RS.map(r=>`<option>${r}</option>`).join('')}</select></div>
+<div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead><tr class="bg-slate-50 text-xs font-semibold text-slate-500"><th class="px-4 py-3">Client</th><th class="px-4 py-3">Event and vendor</th><th class="px-4 py-3">Reason</th><th class="px-4 py-3">Remarks</th><th class="px-4 py-3 text-right">Actions</th></tr></thead><tbody id="lb" class="divide-y divide-slate-100"></tbody></table></div></div>`,
+u(){const q=$('#lq').value.toLowerCase(),rf=$('#lrf').value;$('#lb').innerHTML=lostL().filter(c=>(!rf||c.lostReason==rf)&&(!q||[c.name,c.phone,c.insta,c.venue,vn(c),c.lostRemarks].some(x=>(x||'').toLowerCase().includes(q)))).map(c=>`<tr><td class="px-4 py-3 font-semibold">${esc(c.name)}<div class="text-xs font-normal text-slate-500">${esc(c.phone||'No phone')}</div></td><td class="px-4 py-3">${esc(c.eventType||'Wedding')}<div class="text-xs text-slate-500">${esc(vn(c))}</div></td><td class="px-4 py-3 text-red-600 font-semibold">${esc(c.lostReason||'Other')}</td><td class="px-4 py-3 text-slate-600">${esc(c.lostRemarks||'-')}</td><td class="px-4 py-3 text-right space-x-1 whitespace-nowrap"><button data-act="restore" data-id="${c.id}" class="${BS}">Restore</button>${isAdmin()?`<button data-act="purge" data-id="${c.id}" class="px-3 py-2 rounded-lg text-red-600 hover:bg-red-50 text-sm font-semibold">Delete</button>`:''}</td></tr>`).join('')||'<tr><td colspan="5" class="px-4 py-10 text-center text-slate-400">Nothing in the archive matches.</td></tr>'}},
+team:{t:'Team and sync',h:()=>`<div class="grid gap-5 lg:grid-cols-2"><div class="bg-white rounded-xl border border-slate-200 p-5 space-y-4"><h3 class="font-bold text-slate-900">Team accounts</h3><div id="tl" class="divide-y divide-slate-100"></div>
+<div class="grid grid-cols-2 gap-2 pt-2"><input id="tn" placeholder="Username" class="${IN}"><input id="tp" type="password" placeholder="Password (6+ characters)" class="${IN}"><select id="tr" class="${IN}"><option value="sales">Sales closer</option><option value="admin">Admin</option></select><button data-act="uadd" class="${BP}">Add user</button></div></div>
+<div class="bg-white rounded-xl border border-slate-200 p-5 space-y-3"><h3 class="font-bold text-slate-900">Sync and backup</h3><p class="text-sm text-slate-500">Sign-in keeps casual users out of the app. Anyone who holds your sync key can still read the data, so keep the key private and prefer a JSONBin access key.</p><div class="flex flex-wrap gap-2"><button data-act="cfg" class="${BS}">Sync settings</button><button data-act="exp" class="${BS}">Export backup</button><button data-act="imp" class="${BS}">Import backup</button></div></div></div>`,
+u(){$('#tl').innerHTML=live(D.users).map(u=>`<div class="py-2.5 flex justify-between items-center text-sm"><div><span class="font-semibold">${esc(u.name)}</span><span class="text-slate-500"> ${u.role=='admin'?'Admin':'Sales closer'}</span></div><div class="space-x-1"><button data-act="upw" data-id="${u.id}" class="${BS}">Reset password</button>${u.id!=me.id?`<button data-act="udel" data-id="${u.id}" class="px-3 py-2 rounded-lg text-red-600 hover:bg-red-50 text-sm font-semibold">Remove</button>`:''}</div></div>`).join('')}}};
 
-      <!-- VENDORS SECTION -->
-      <div id="vendorsPageSection" class="hidden space-y-6">
-        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden p-5">
-          <h3 class="text-base font-bold text-slate-900 mb-4">Manage Vendor Partners</h3>
-          <div id="vendorsListContainer" class="space-y-3"></div>
-        </div>
-      </div>
+function setPage(p){if(PG[p]&&p!='pipeline'&&p!='lost'&&!isAdmin())p='pipeline';page=p;$('#page').innerHTML=PG[p].h();render()}
+function render(){if(!me)return;const u=byId(live(D.users),me.id);if(live(D.users).length&&!u)return logout();if(u)me.role=u.role;
+const it=[['pipeline','Pipeline'],['finance','Finance',1],['vendors','Vendors',1],['lost','Lost archive'],['team','Team and sync',1]].filter(i=>!i[2]||isAdmin());
+$('#nav').innerHTML=it.map(([k,l])=>`<button data-act="go" data-p="${k}" class="w-full flex justify-between px-3 py-2 rounded-lg text-left ${k==page?'bg-white/10 text-white font-semibold':'hover:bg-white/5'}"><span>${l}</span><span class="text-xs text-slate-400">${k=='pipeline'?live(D.contacts).filter(c=>!c.lost).length:k=='lost'?lostL().length:''}</span></button>`).join('');
+$('#mn').innerHTML=it.map(([k,l])=>`<option value="${k}" ${k==page?'selected':''}>${l}</option>`).join('');
+const vs=live(D.vendors);if(ws!='ALL'&&!byId(vs,ws))ws='ALL';
+$('#ws').innerHTML='<option value="ALL">All vendors</option>'+vs.map(v=>`<option value="${v.id}" ${v.id==ws?'selected':''}>${esc(v.name)}</option>`).join('');
+$('#ws').classList.toggle('hidden',page!='pipeline');$('#nl').classList.toggle('hidden',page!='pipeline');$('#pt').textContent=PG[page].t;$('#me').textContent=me.name;$('#mr').textContent=isAdmin()?'Admin':'Sales closer';PG[page].u()}
 
-      <!-- LOST ARCHIVE SECTION -->
-      <div id="lostPageSection" class="hidden space-y-6">
-        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden p-5">
-          <h3 class="text-base font-bold text-slate-900 mb-4">Lost Leads Repository</h3>
-          <table class="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr class="bg-slate-50 text-slate-500 uppercase border-b border-slate-200 font-semibold">
-                <th class="py-3 px-4">Client & Phone</th>
-                <th class="py-3 px-4">Event Type</th>
-                <th class="py-3 px-4">Drop-Off Reason</th>
-                <th class="py-3 px-4">Remarks</th>
-                <th class="py-3 px-4 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody id="lostTableBody" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-      </div>
+/* lead form, shared by New lead and Edit lead */
+const F=[['name','Client name','text'],['vendorId','Vendor','sel'],['phone','Phone','tel'],['insta','Instagram','text'],['eventType','Event type','sel'],['weddingDate','Event date','date'],['venue','Venue or city','text'],['stage','Stage','sel'],['followUpDate','Next follow-up','date'],['value','Deal value (₹)','number'],['advance','Advance received (₹)','number'],['remarks','Remarks','area']];
+$('#lfs').innerHTML=F.map(([k,l,t])=>`<label class="block ${t=='area'?'col-span-2':''}"><span class="text-xs font-medium text-slate-600">${l}</span>${t=='sel'?`<select id="f_${k}" class="${IN} mt-1"></select>`:t=='area'?`<textarea id="f_${k}" rows="2" class="${IN} mt-1"></textarea>`:`<input id="f_${k}" type="${t}" ${k=='name'?'required':''} class="${IN} mt-1">`}</label>`).join('');
+const opts=a=>a.map(o=>`<option>${o}</option>`).join('');$('#f_eventType').innerHTML=opts(EV);$('#f_stage').innerHTML=opts(ST);$('#lr').innerHTML=opts(RS);$('#vct').innerHTML=opts(CAT);
+function openLead(id){cur=id;const c=id?byId(D.contacts,id):null,vs=live(D.vendors);$('#f_vendorId').innerHTML=vs.map(v=>`<option value="${v.id}">${esc(v.name)}</option>`).join('');
+const d={stage:'Lead In',eventType:'Wedding',followUpDate:today,value:0,advance:0,vendorId:ws!='ALL'?ws:(vs[0]||{}).id};F.forEach(([k])=>$('#f_'+k).value=(c||d)[k]??'');['eventType','stage','vendorId'].forEach(k=>{const e=$('#f_'+k);if(!e.value)e.selectedIndex=0});
+$('#ldt').textContent=c?'Edit lead':'New lead';$('#lbtn').classList.toggle('hidden',!c);$('#ld').showModal()}
+$('#lf').onsubmit=e=>{e.preventDefault();const o={};F.forEach(([k,,t])=>{const v=$('#f_'+k).value.trim();o[k]=t=='number'?(parseFloat(v)||0):v});
+let c=cur?byId(D.contacts,cur):null;if(!c){if(o.phone&&live(D.contacts).some(x=>x.phone==o.phone)&&!confirm('A lead with this phone number already exists. Save anyway?'))return;c={id:Date.now()};D.contacts.unshift(c)}
+Object.assign(c,o);tc(c);$('#ld').close();save();toast('Lead saved')};
+function openLost(id){cur=id;$('#los').textContent='Client: '+byId(D.contacts,id).name;$('#lo').showModal()}
+$('#lof').onsubmit=e=>{e.preventDefault();const c=byId(D.contacts,cur);Object.assign(c,{lost:true,lostReason:$('#lr').value,lostRemarks:$('#lm').value.trim()});tc(c);$('#lm').value='';$('#lo').close();save();toast('Moved to lost archive')};
+function openVendor(id){cv=id;const v=id?byId(D.vendors,id):null;$('#vdt').textContent=v?'Edit vendor':'Add vendor';$('#vnm').value=v?v.name:'';$('#vct').value=v?v.category:CAT[0];$('#vd').showModal()}
+$('#vf').onsubmit=e=>{e.preventDefault();let v=cv?byId(D.vendors,cv):null;if(!v){v={id:'v'+Date.now()};D.vendors.push(v)}Object.assign(v,{name:$('#vnm').value.trim(),category:$('#vct').value});tc(v);$('#vd').close();save();toast('Vendor saved')};
+$('#cf').onsubmit=e=>{e.preventDefault();cfg={bin:$('#cb').value.trim(),key:$('#ck').value.trim(),type:$('#ct').value};localStorage.setItem('crm_cfg',JSON.stringify(cfg));$('#cfg').close();sync(1)};
+$('#imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const n=norm(JSON.parse(r.result));D.vendors=mg(D.vendors,n.vendors);D.contacts=mg(D.contacts,n.contacts);save();toast('Backup imported')}catch{toast('That file is not a valid backup',1)}};r.readAsText(f);e.target.value=''};
 
-    </div>
-  </main>
+/* events */
+document.addEventListener('click',async e=>{const a=e.target.closest('[data-act]');if(!a)return;const{act,id,p,v}=a.dataset,rec=()=>byId(D.contacts,id),
+A={go:()=>setPage(p),edit:()=>openLead(id),none:()=>0,newlead:()=>openLead(),lost:()=>openLost(id),lostfromedit:()=>{$('#ld').close();openLost(cur)},close:()=>a.closest('dialog').close(),
+restore:()=>{Object.assign(rec(),{lost:false,stage:'Lead In',followUpDate:today});tc(rec());save()},purge:()=>confirm('Delete this lead permanently?')&&(rec().gone=true,tc(rec()),save()),
+vt:()=>{vw=v;PG.pipeline.u()},due:()=>{$('#fu').value='due';PG.pipeline.u()},vnew:()=>openVendor(),vedit:()=>openVendor(id),
+vdel:()=>{const n=live(D.contacts).filter(c=>c.vendorId==id&&!c.lost).length;if(confirm(`Delete this vendor? ${n} open lead(s) will stay but show as Unassigned.`)){const x=byId(D.vendors,id);x.gone=true;tc(x);save()}},
+uadd:async()=>{const n=$('#tn').value.trim(),pw=$('#tp').value;if(!n||pw.length<6)return toast('Enter a username and a password of 6+ characters',1);if(live(D.users).some(u=>u.name.toLowerCase()==n.toLowerCase()))return toast('That username is taken',1);const salt=crypto.randomUUID();D.users.push(tc({id:'u'+Date.now(),name:n,role:$('#tr').value,salt,hash:await hash(pw,salt)}));$('#tn').value=$('#tp').value='';save();toast('User added')},
+udel:()=>{if(confirm('Remove this user?')){const u=byId(D.users,id);u.gone=true;tc(u);save()}},
+upw:async()=>{const pw=prompt('New password (6+ characters)');if(!pw||pw.length<6)return;const u=byId(D.users,id);u.salt=crypto.randomUUID();u.hash=await hash(pw,u.salt);tc(u);save();toast('Password updated')},
+cfg:()=>{$('#cb').value=cfg.bin||'';$('#ck').value=cfg.key||'';$('#ct').value=cfg.type||'master';$('#cfg').showModal()},
+exp:()=>{const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify({vendors:D.vendors,contacts:D.contacts},null,2)],{type:'application/json'}));l.download='wedding_crm_backup_'+today+'.json';l.click()},
+imp:()=>$('#imp').click(),out:logout};await A[act]?.()});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.stage){const c=byId(D.contacts,t.dataset.stage);c.stage=t.value;tc(c);save()}else if(t.id=='ws'){ws=t.value;render()}else if(t.id=='mn')setPage(t.value);else if(t.closest('[data-f]')||t.dataset.f!==undefined)PG[page].u()});
+document.addEventListener('input',e=>{if(e.target.dataset.f!==undefined)PG[page].u()});
+document.addEventListener('dragstart',e=>{const c=e.target.closest('.kc');if(c)dragId=c.dataset.id});
+document.addEventListener('dragover',e=>{const c=e.target.closest('.kcol');$$('.kcol.over').forEach(x=>x!=c&&x.classList.remove('over'));if(c){e.preventDefault();c.classList.add('over')}});
+document.addEventListener('drop',e=>{const c=e.target.closest('.kcol');$$('.kcol.over').forEach(x=>x.classList.remove('over'));if(c&&dragId){e.preventDefault();const r=byId(D.contacts,dragId);if(r&&r.stage!=c.dataset.stage){r.stage=c.dataset.stage;tc(r);save()}}dragId=null});
+window.addEventListener('focus',()=>me&&sync());
 
-  <!-- MODALS -->
-  <div id="addLeadModal" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl animate-pop">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
-        <h3 class="text-base font-bold text-slate-900">New Wedding Lead</h3>
-        <button id="closeAddLeadModalBtn" type="button" class="text-slate-400 font-bold">✕</button>
-      </div>
-      <form id="contactForm" class="space-y-3.5 text-xs">
-        <div class="grid grid-cols-2 gap-3">
-          <div><label class="block font-semibold mb-1">Client Name *</label><input type="text" id="contactName" required class="w-full px-3 py-2 border rounded-lg"></div>
-          <div><label class="block font-semibold mb-1">Assigned Vendor *</label><select id="vendorSelect" class="w-full px-3 py-2 border rounded-lg"></select></div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div><label class="block font-semibold mb-1">Phone Number (Optional)</label><input type="tel" id="contactPhone" placeholder="9876543210" class="w-full px-3 py-2 border rounded-lg"></div>
-          <div><label class="block font-semibold mb-1">Instagram Handle</label><input type="text" id="instaHandle" placeholder="@insta" class="w-full px-3 py-2 border rounded-lg"></div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div><label class="block font-semibold mb-1">Event Type</label><select id="eventType" class="w-full px-3 py-2 border rounded-lg"><option value="Wedding">Wedding</option><option value="Pre Wedding">Pre Wedding</option><option value="Engagement">Engagement</option><option value="Birthday">Birthday</option><option value="Other">Other</option></select></div>
-          <div><label class="block font-semibold mb-1">Event Date</label><input type="date" id="weddingDate" class="w-full px-3 py-2 border rounded-lg"></div>
-        </div>
-        <div class="grid grid-cols-3 gap-2">
-          <div><label class="block font-semibold mb-1">Venue / City</label><input type="text" id="venueLocation" placeholder="Lucknow" class="w-full px-3 py-2 border rounded-lg"></div>
-          <div><label class="block font-semibold mb-1">Stage</label><select id="dealStage" class="w-full px-3 py-2 border rounded-lg"><option value="Lead In">Lead In</option><option value="Contact Made">Contact Made</option><option value="Follow Up">Follow Up</option><option value="Meeting Scheduled">Meeting Scheduled</option><option value="Contract Shared">Contract Shared</option><option value="Won">Won</option></select></div>
-          <div><label class="block font-semibold mb-1">Follow-Up</label><input type="date" id="followUpDate" class="w-full px-3 py-2 border rounded-lg"></div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div><label class="block font-semibold mb-1">Value (₹)</label><input type="number" id="dealValue" value="0" class="w-full px-3 py-2 border rounded-lg"></div>
-          <div><label class="block font-semibold mb-1">Remarks</label><input type="text" id="contactNotes" class="w-full px-3 py-2 border rounded-lg"></div>
-        </div>
-        <div class="flex justify-end gap-2 pt-3 border-t">
-          <button type="button" id="cancelAddLeadBtn" class="px-4 py-2 font-medium text-slate-600">Cancel</button>
-          <button type="submit" class="px-5 py-2 font-bold text-white bg-blue-600 rounded-lg">Save Lead</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <div id="editLeadModal" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl animate-pop">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
-        <h3 class="text-base font-bold text-slate-900">Update Lead Details</h3>
-        <button id="closeEditLeadModalBtn" type="button" class="text-slate-400 font-bold">✕</button>
-      </div>
-      <form id="editLeadForm" class="space-y-3.5 text-xs">
-        <input type="hidden" id="editLeadId">
-        <div class="grid grid-cols-2 gap-3">
-          <div><label class="block font-semibold mb-1">Client Name *</label><input type="text" id="editClientName" required class="w-full px-3 py-2 border rounded-lg"></div>
-          <div><label class="block font-semibold mb-1">Assigned Vendor</label><select id="editVendorSelect" class="w-full px-3 py-2 border rounded-lg"></select></div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div><label class="block font-semibold mb-1">Phone Number</label><input type="tel" id="editClientPhone" class="w-full px-3 py-2 border rounded-lg"></div>
-          <div><label class="block font-semibold mb-1">Instagram</label><input type="text" id="editInsta" class="w-full px-3 py-2 border rounded-lg"></div>
-        </div>
-        <div class="grid grid-cols-3 gap-2">
-          <div><label class="block font-semibold mb-1">Event Type</label><select id="editEventType" class="w-full px-3 py-2 border rounded-lg"><option value="Wedding">Wedding</option><option value="Pre Wedding">Pre Wedding</option><option value="Engagement">Engagement</option><option value="Birthday">Birthday</option><option value="Other">Other</option></select></div>
-          <div><label class="block font-semibold mb-1">Stage</label><select id="editDealStage" class="w-full px-3 py-2 border rounded-lg"><option value="Lead In">Lead In</option><option value="Contact Made">Contact Made</option><option value="Follow Up">Follow Up</option><option value="Meeting Scheduled">Meeting Scheduled</option><option value="Contract Shared">Contract Shared</option><option value="Won">Won</option></select></div>
-          <div><label class="block font-semibold mb-1">Follow-Up</label><input type="date" id="editFollowUpDate" class="w-full px-3 py-2 border rounded-lg"></div>
-        </div>
-        <div class="grid grid-cols-3 gap-2">
-          <div><label class="block font-semibold mb-1">Event Date</label><input type="date" id="editWeddingDate" class="w-full px-3 py-2 border rounded-lg"></div>
-          <div><label class="block font-semibold mb-1">Value (₹)</label><input type="number" id="editDealValue" class="w-full px-3 py-2 border rounded-lg"></div>
-          <div><label class="block font-semibold mb-1">Venue / City</label><input type="text" id="editVenue" class="w-full px-3 py-2 border rounded-lg"></div>
-        </div>
-        <div><label class="block font-semibold mb-1">Remarks</label><textarea id="editRemarks" rows="2" class="w-full px-3 py-2 border rounded-lg"></textarea></div>
-        <div class="flex justify-between items-center pt-3 border-t">
-          <button type="button" id="markLostFromEditBtn" class="px-3 py-2 font-bold text-red-600 hover:bg-red-50 rounded-lg">Mark as Lost</button>
-          <div class="flex gap-2">
-            <button type="button" id="cancelEditLeadBtn" class="px-4 py-2 font-medium text-slate-600">Cancel</button>
-            <button type="submit" class="px-5 py-2 font-bold text-white bg-blue-600 rounded-lg">Save Changes</button>
-          </div>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <div id="markLostModal" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl animate-pop">
-      <h3 class="text-base font-bold text-slate-900 mb-2">Mark Deal as Lost</h3>
-      <p class="text-xs text-slate-500 mb-4" id="lostClientSub">Select reason.</p>
-      <form id="markLostForm" class="space-y-3 text-xs">
-        <div>
-          <label class="block font-semibold mb-1">Drop-Off Reason *</label>
-          <select id="lostReasonSelect" class="w-full px-3 py-2 border rounded-lg bg-white">
-            <option value="Budget Constraint">Budget Constraint</option>
-            <option value="Booked Competitor">Booked Competitor</option>
-            <option value="Ghost / Unresponsive">Ghost / Unresponsive</option>
-            <option value="Date Unavailable">Date Unavailable</option>
-            <option value="Other">Other</option>
-          </select>
-        </div>
-        <div><label class="block font-semibold mb-1">Remarks</label><textarea id="lostRemarksInput" rows="2" class="w-full px-3 py-2 border rounded-lg"></textarea></div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" id="cancelMarkLostBtn" class="px-3 py-2 text-slate-600">Cancel</button>
-          <button type="submit" class="px-4 py-2 font-bold text-white bg-red-600 rounded-lg">Archive</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <div id="addVendorModal" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl animate-pop">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
-        <h3 class="text-base font-bold text-slate-900">Add New Vendor Space</h3>
-        <button id="closeAddVendorModalBtn" type="button" class="text-slate-400 font-bold">✕</button>
-      </div>
-      <div class="space-y-3 text-xs">
-        <div><label class="block font-semibold mb-1">Vendor Name *</label><input type="text" id="newVendorName" class="w-full px-3 py-2 border rounded-lg"></div>
-        <div><label class="block font-semibold mb-1">Category</label><select id="newVendorCategory" class="w-full px-3 py-2 border rounded-lg"><option value="Photographer">Photographer</option><option value="Makeup Artist">Makeup Artist</option><option value="Other">Other</option></select></div>
-        <div class="flex justify-end gap-2 pt-3 border-t">
-          <button type="button" id="cancelVendorModalBtn" class="px-4 py-2 text-slate-600">Cancel</button>
-          <button type="button" id="saveVendorBtn" class="px-5 py-2 font-bold text-white bg-slate-900 rounded-lg">Save</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const JSONBIN_ID = "6ae99cb9ac6210605a6811be";
-    const JSONBIN_KEY = "$2a$10$2U8QhmId7vvYWV4Q5CZcGOD1nr4dMdbgK7P0AIVeqYwzZYgoOLOUC";
-    const stagesList = ['Lead In', 'Contact Made', 'Follow Up', 'Meeting Scheduled', 'Contract Shared', 'Won'];
-
-    let vendors = JSON.parse(localStorage.getItem('crm_vendors') || 'null') || [
-      { id: 'v1', name: "The Wedding Shaire", category: "Photographer" },
-      { id: 'v2', name: "wetherealstory", category: "Photographer" }
-    ];
-    let contacts = JSON.parse(localStorage.getItem('crm_contacts') || '[]');
-    let lostContacts = JSON.parse(localStorage.getItem('crm_lost') || '[]');
-    let selectedVendorId = 'ALL';
-    let currentRole = localStorage.getItem('crm_user_role') || 'admin';
-    const todayStr = new Date().toISOString().split('T')[0];
-
-    function getFollowUpBadge(dateStr) {
-      if (!dateStr) return { text: 'No Follow-Up', class: 'bg-slate-100 text-slate-500' };
-      if (dateStr === todayStr) return { text: '🟢 Due Today', class: 'bg-emerald-100 text-emerald-800 font-bold border border-emerald-300' };
-      if (dateStr < todayStr) return { text: '🔴 Pending / Overdue', class: 'bg-red-100 text-red-800 font-bold border border-red-300' };
-      const diff = Math.ceil((new Date(dateStr) - new Date(todayStr)) / (1000 * 60 * 60 * 24));
-      if (diff <= 3) return { text: `🟡 Upcoming`, class: 'bg-amber-100 text-amber-800 font-semibold border border-amber-300' };
-      return { text: `⚪ Long Upcoming`, class: 'bg-slate-100 text-slate-600 border border-slate-200' };
-    }
-
-    function applyRolePermissions() {
-      const sidebarTag = document.getElementById('sidebarRoleTag');
-      const rolePill = document.getElementById('rolePillStatus');
-      const adminNav = document.getElementById('adminNavSection');
-      const addVendorBtn = document.getElementById('headerAddVendorBtn');
-
-      if (currentRole === 'sales') {
-        sidebarTag.textContent = 'Sales Closer';
-        rolePill.textContent = 'Sales Mode';
-        adminNav.classList.add('hidden');
-        addVendorBtn.classList.add('hidden');
-      } else {
-        sidebarTag.textContent = 'Admin Workspace';
-        rolePill.textContent = 'Admin Mode';
-        adminNav.classList.remove('hidden');
-        addVendorBtn.classList.remove('hidden');
-      }
-      localStorage.setItem('crm_user_role', currentRole);
-    }
-
-    document.getElementById('roleToSalesBtn').onclick = () => { currentRole = 'sales'; applyRolePermissions(); renderPipeline(); };
-    document.getElementById('roleToAdminBtn').onclick = () => { currentRole = 'admin'; applyRolePermissions(); renderPipeline(); };
-    document.getElementById('quickLockToggleBtn').onclick = () => {
-      currentRole = currentRole === 'admin' ? 'sales' : 'admin';
-      applyRolePermissions();
-      renderPipeline();
-    };
-
-    async function backgroundPush() {
-      try {
-        const ind = document.getElementById('syncStatusIndicator');
-        if(ind) { ind.textContent = "🔄 Syncing..."; ind.className = "px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800"; }
-        await fetch('https://api.jsonbin.io/v3/b/' + JSONBIN_ID, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json', 'X-Master-Key': JSONBIN_KEY },
-          body: JSON.stringify({ vendors, contacts, lost: lostContacts })
-        });
-        if(ind) { ind.textContent = "🟢 Synced"; ind.className = "px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800"; }
-      } catch (e) { console.error("Push error", e); }
-    }
-
-    async function checkCloudUpdates() {
-      try {
-        const res = await fetch('https://api.jsonbin.io/v3/b/' + JSONBIN_ID + '/latest', { headers: { 'X-Master-Key': JSONBIN_KEY } });
-        if (!res.ok) return;
-        const data = await res.json();
-        if (data.record) {
-          let updated = false;
-          if (data.record.contacts && JSON.stringify(data.record.contacts) !== JSON.stringify(contacts)) {
-            contacts = data.record.contacts; localStorage.setItem('crm_contacts', JSON.stringify(contacts)); updated = true;
-          }
-          if (data.record.vendors && JSON.stringify(data.record.vendors) !== JSON.stringify(vendors)) {
-            vendors = data.record.vendors; localStorage.setItem('crm_vendors', JSON.stringify(vendors)); updated = true;
-          }
-          if (data.record.lost && JSON.stringify(data.record.lost) !== JSON.stringify(lostContacts)) {
-            lostContacts = data.record.lost; localStorage.setItem('crm_lost', JSON.stringify(lostContacts)); updated = true;
-          }
-          if (updated) renderPipeline();
-        }
-      } catch (e) { console.error("Pull error", e); }
-    }
-
-    function saveDataAndSync() {
-      localStorage.setItem('crm_vendors', JSON.stringify(vendors));
-      localStorage.setItem('crm_contacts', JSON.stringify(contacts));
-      localStorage.setItem('crm_lost', JSON.stringify(lostContacts));
-      renderPipeline();
-      backgroundPush();
-    }
-
-    function renderNav() {
-      const wsSelect = document.getElementById('vendorWorkspaceSelect');
-      const vSelect = document.getElementById('vendorSelect');
-      const editVSelect = document.getElementById('editVendorSelect');
-      
-      const vOptions = vendors.map(v => `<option value="${v.id}">${v.name} (${v.category})</option>`).join('');
-      if (vSelect) vSelect.innerHTML = vOptions;
-      if (editVSelect) editVSelect.innerHTML = vOptions;
-
-      let html = `<option value="ALL">All Vendors (${vendors.length} Vendors • ${contacts.length} Leads)</option>`;
-      vendors.forEach(v => {
-        const cnt = contacts.filter(c => c.vendorId === v.id).length;
-        html += `<option value="${v.id}" ${selectedVendorId===v.id?'selected':''}>${v.name} (${cnt} Leads)</option>`;
-      });
-      wsSelect.innerHTML = html;
-      document.getElementById('sidePipelineCount').textContent = contacts.length;
-      document.getElementById('sideLostCount').textContent = lostContacts.length;
-      document.getElementById('sideVendorCount').textContent = vendors.length;
-    }
-
-    function renderPipeline() {
-      renderNav();
-      const q = (document.getElementById('searchInput').value || '').toLowerCase();
-      const stageFilter = document.getElementById('stageFilterSelect').value;
-      const sortBy = document.getElementById('sortBySelect').value;
-
-      let scoped = contacts.filter(c => selectedVendorId === 'ALL' || c.vendorId === selectedVendorId);
-      let filtered = scoped.filter(c => {
-        if (stageFilter !== 'ALL' && c.stage !== stageFilter) return false;
-        if (q && !(c.name.toLowerCase().includes(q) || (c.phone||'').includes(q) || (c.venue||'').toLowerCase().includes(q) || (c.insta||'').toLowerCase().includes(q))) return false;
-        return true;
-      });
-
-      filtered.sort((a, b) => {
-        if (sortBy === 'date_asc') return (a.weddingDate || '9999-12-31').localeCompare(b.weddingDate || '9999-12-31');
-        if (sortBy === 'value_desc') return (Number(b.value)||0) - (Number(a.value)||0);
-        if (sortBy === 'name_asc') return a.name.localeCompare(b.name);
-        return 0;
-      });
-
-      document.getElementById('statTotalContacts').textContent = scoped.length;
-      const won = scoped.filter(c => c.stage === 'Won');
-      document.getElementById('statWonCount').textContent = won.length;
-      const activeVal = scoped.filter(c => c.stage !== 'Won').reduce((s, c) => s + (Number(c.value)||0), 0);
-      document.getElementById('statPipelineValue').textContent = '₹' + activeVal.toLocaleString('en-IN');
-      const due = scoped.filter(c => c.stage !== 'Won' && c.followUpDate && c.followUpDate <= todayStr).length;
-      document.getElementById('statFollowUpsDue').textContent = due;
-
-      const tbody = document.getElementById('contactsTableBody');
-      if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">No leads found. Click '+ New Lead' to add.</td></tr>`;
-      } else {
-        tbody.innerHTML = filtered.map(c => {
-          const badge = getFollowUpBadge(c.followUpDate);
-          const cleanPhone = (c.phone || '').replace(/\D/g, '');
-          return `
-            <tr class="hover:bg-slate-50 cursor-pointer transition" onclick="openEditModal(${c.id})">
-              <td class="py-3 px-4 font-bold text-blue-600 hover:underline">
-                ${c.name}
-                <div class="text-[11px] text-slate-700 font-mono font-semibold">📞 ${c.phone || 'No Phone'}</div>
-                <div class="text-[11px] text-slate-500 font-normal">📸 ${c.insta || 'No Insta'}</div>
-              </td>
-              <td class="py-3 px-4">
-                <span class="px-2 py-0.5 bg-indigo-50 text-indigo-700 font-semibold rounded">${c.eventType || 'Wedding'}</span>
-                <div class="text-[11px] text-slate-700 font-bold mt-0.5">🏷️ ${c.vendorName || 'Assigned Vendor'}</div>
-              </td>
-              <td class="py-3 px-4">
-                <div class="font-medium text-slate-800">📍 ${c.venue || 'TBD'}</div>
-                <div class="text-[11px] text-slate-500">📅 ${c.weddingDate || 'No Date'}</div>
-              </td>
-              <td class="py-3 px-4"><span class="px-2 py-1 rounded text-[10px] ${badge.class}">${badge.text}</span></td>
-              <td class="py-3 px-4"><span class="px-2 py-1 bg-slate-100 rounded text-xs font-semibold">${c.stage}</span></td>
-              <td class="py-3 px-4 text-right font-bold">₹${Number(c.value||0).toLocaleString('en-IN')}</td>
-              <td class="py-3 px-4 text-right space-x-1" onclick="event.stopPropagation()">
-                ${cleanPhone ? `<a href="https://wa.me/91${cleanPhone}" target="_blank" class="px-2 py-1 bg-emerald-50 hover:bg-emerald-100 rounded text-xs font-semibold text-emerald-700 inline-block" title="Chat on WhatsApp">WA</a>` : ''}
-                <button onclick="openEditModal(${c.id})" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded text-xs font-semibold text-slate-700">Edit</button>
-                <button onclick="promptLost(${c.id})" class="px-2 py-1 bg-red-50 hover:bg-red-100 rounded text-xs font-semibold text-red-600">Lost</button>
-              </td>
-            </tr>
-          `;
-        }).join('');
-      }
-
-      stagesList.forEach(stage => {
-        const col = document.getElementById(`kCol-${stage}`);
-        if (!col) return;
-        const stageLeads = filtered.filter(c => c.stage === stage);
-        col.querySelector('.k-count').textContent = stageLeads.length;
-        const cards = col.querySelector('.k-cards');
-        cards.innerHTML = stageLeads.map(c => {
-          const badge = getFollowUpBadge(c.followUpDate);
-          const cleanPhone = (c.phone || '').replace(/\D/g, '');
-          return `
-            <div class="kanban-card bg-white p-3 rounded-xl border border-slate-200 shadow-2xs space-y-2 hover:border-blue-300 transition" draggable="true" data-id="${c.id}" onclick="openEditModal(${c.id})">
-              <div class="flex justify-between font-bold text-xs"><span class="text-blue-600">${c.name}</span><span>₹${Number(c.value||0).toLocaleString('en-IN')}</span></div>
-              <div class="text-[11px] text-slate-700 font-mono font-semibold">📞 ${c.phone || 'No Phone'}</div>
-              <div class="text-[10px] text-slate-600 font-bold">🏷️ ${c.vendorName || 'Vendor'} • <b>${c.eventType || 'Wedding'}</b></div>
-              <div class="text-[10px] text-slate-500">📸 ${c.insta || 'No Insta'}</div>
-              <div class="text-[10px] text-slate-600 font-medium">📍 ${c.venue || 'Venue TBD'} (${c.weddingDate || 'Date TBD'})</div>
-              <div class="pt-1 flex items-center justify-between" onclick="event.stopPropagation()">
-                <span class="px-1.5 py-0.5 rounded text-[9px] ${badge.class}">${badge.text}</span>
-                ${cleanPhone ? `<a href="https://wa.me/91${cleanPhone}" target="_blank" class="px-2 py-0.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded text-[10px] font-bold">💬 WhatsApp</a>` : ''}
-              </div>
-            </div>
-          `;
-        }).join('') || `<div class="h-20 border border-dashed rounded flex items-center justify-center text-[10px] text-slate-400">Empty</div>`;
-      });
-      setupDragAndDrop();
-    }
-
-    const editModal = document.getElementById('editLeadModal');
-    window.openEditModal = function(id) {
-      const c = contacts.find(x => x.id === id);
-      if(!c) return;
-      document.getElementById('editLeadId').value = c.id;
-      document.getElementById('editClientName').value = c.name || '';
-      document.getElementById('editVendorSelect').value = c.vendorId || vendors[0]?.id;
-      document.getElementById('editClientPhone').value = c.phone || '';
-      document.getElementById('editInsta').value = c.insta || '';
-      document.getElementById('editEventType').value = c.eventType || 'Wedding';
-      document.getElementById('editDealStage').value = c.stage || 'Lead In';
-      document.getElementById('editWeddingDate').value = c.weddingDate || '';
-      document.getElementById('editFollowUpDate').value = c.followUpDate || todayStr;
-      document.getElementById('editDealValue').value = c.value || 0;
-      document.getElementById('editVenue').value = c.venue || '';
-      document.getElementById('editRemarks').value = c.remarks || '';
-      editModal.classList.remove('hidden');
-    }
-
-    document.getElementById('closeEditLeadModalBtn').onclick = () => editModal.classList.add('hidden');
-    document.getElementById('cancelEditLeadBtn').onclick = () => editModal.classList.add('hidden');
-
-    document.getElementById('editLeadForm').onsubmit = (e) => {
-      e.preventDefault();
-      const id = Number(document.getElementById('editLeadId').value);
-      const c = contacts.find(x => x.id === id);
-      if(c) {
-        const newVId = document.getElementById('editVendorSelect').value;
-        const newVObj = vendors.find(v => v.id === newVId) || vendors[0];
-        
-        c.name = document.getElementById('editClientName').value.trim();
-        c.vendorId = newVObj.id;
-        c.vendorName = newVObj.name;
-        c.phone = document.getElementById('editClientPhone').value.trim();
-        c.insta = document.getElementById('editInsta').value.trim();
-        c.eventType = document.getElementById('editEventType').value;
-        c.stage = document.getElementById('editDealStage').value;
-        c.weddingDate = document.getElementById('editWeddingDate').value;
-        c.followUpDate = document.getElementById('editFollowUpDate').value;
-        c.value = parseFloat(document.getElementById('editDealValue').value) || 0;
-        c.venue = document.getElementById('editVenue').value.trim();
-        c.remarks = document.getElementById('editRemarks').value.trim();
-        editModal.classList.add('hidden');
-        saveDataAndSync();
-      }
-    };
-
-    let pendingLostId = null;
-    window.promptLost = function(id) {
-      pendingLostId = id;
-      const c = contacts.find(x => x.id === id);
-      document.getElementById('lostClientSub').textContent = `Client: ${c ? c.name : ''}`;
-      document.getElementById('markLostModal').classList.remove('hidden');
-    }
-    document.getElementById('cancelMarkLostBtn').onclick = () => document.getElementById('markLostModal').classList.add('hidden');
-
-    document.getElementById('markLostForm').onsubmit = (e) => {
-      e.preventDefault();
-      if(!pendingLostId) return;
-      const c = contacts.find(x => x.id === pendingLostId);
-      if(c) {
-        c.lostReason = document.getElementById('lostReasonSelect').value;
-        c.lostRemarks = document.getElementById('lostRemarksInput').value.trim();
-        lostContacts.unshift(c);
-        contacts = contacts.filter(x => x.id !== pendingLostId);
-        document.getElementById('markLostModal').classList.add('hidden');
-        pendingLostId = null;
-        saveDataAndSync();
-      }
-    };
-
-    document.getElementById('markLostFromEditBtn').onclick = () => {
-      const id = Number(document.getElementById('editLeadId').value);
-      editModal.classList.add('hidden');
-      promptLost(id);
-    };
-
-    let draggedId = null;
-    function setupDragAndDrop() {
-      document.querySelectorAll('.kanban-card').forEach(card => {
-        card.addEventListener('dragstart', () => draggedId = Number(card.getAttribute('data-id')));
-      });
-      document.querySelectorAll('.kanban-col').forEach(col => {
-        col.addEventListener('dragover', e => e.preventDefault());
-        col.addEventListener('drop', e => {
-          e.preventDefault();
-          const targetStage = col.getAttribute('data-stage');
-          if (draggedId && targetStage) {
-            const c = contacts.find(x => x.id === draggedId);
-            if (c && c.stage !== targetStage) {
-              c.stage = targetStage;
-              saveDataAndSync();
-            }
-          }
-          draggedId = null;
-        });
-      });
-    }
-
-    // FIXED EXPORT FUNCTION (Exports only JSON data, not HTML code)
-    document.getElementById('exportCsvBtn').onclick = () => {
-      const exportData = {
-        vendors: vendors,
-        contacts: contacts,
-        lost: lostContacts
-      };
-      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(exportData, null, 2));
-      const dlAnchor = document.createElement('a');
-      dlAnchor.setAttribute("href", dataStr);
-      dlAnchor.setAttribute("download", "wedding_crm_backup_" + todayStr + ".json");
-      document.body.appendChild(dlAnchor);
-      dlAnchor.click();
-      dlAnchor.remove();
-    };
-
-    document.getElementById('importCsvInput').onchange = (e) => {
-      const file = e.target.files[0];
-      if(!file) return;
-      const reader = new FileReader();
-      reader.onload = function(event) {
-        try {
-          const parsed = JSON.parse(event.target.result);
-          if(parsed.contacts) contacts = parsed.contacts;
-          if(parsed.vendors) vendors = parsed.vendors;
-          if(parsed.lost) lostContacts = parsed.lost;
-          saveDataAndSync();
-          alert('✅ Data imported successfully!');
-        } catch(err) { alert('❌ Invalid JSON backup file.'); }
-      };
-      reader.readAsText(file);
-    };
-
-    window.deleteVendor = function(id) {
-      if(currentRole !== 'admin') { alert('⛔ Admin access required.'); return; }
-      if(confirm('Delete this vendor space?')) {
-        vendors = vendors.filter(v => v.id !== id);
-        saveDataAndSync();
-      }
-    };
-
-    const leadModal = document.getElementById('addLeadModal');
-    document.getElementById('toolbarAddLeadBtn').onclick = () => leadModal.classList.remove('hidden');
-    document.getElementById('closeAddLeadModalBtn').onclick = () => leadModal.classList.add('hidden');
-    document.getElementById('cancelAddLeadBtn').onclick = () => leadModal.classList.add('hidden');
-
-    const vendorModal = document.getElementById('addVendorModal');
-    document.getElementById('headerAddVendorBtn').onclick = () => vendorModal.classList.remove('hidden');
-    document.getElementById('closeAddVendorModalBtn').onclick = () => vendorModal.classList.add('hidden');
-    document.getElementById('cancelVendorModalBtn').onclick = () => vendorModal.classList.add('hidden');
-
-    document.getElementById('saveVendorBtn').onclick = () => {
-      const name = document.getElementById('newVendorName').value.trim();
-      const cat = document.getElementById('newVendorCategory').value;
-      if(!name) { alert('Enter vendor name'); return; }
-      const newV = { id: 'v_' + Date.now(), name, category: cat };
-      vendors.push(newV);
-      selectedVendorId = newV.id;
-      vendorModal.classList.add('hidden');
-      document.getElementById('newVendorName').value = '';
-      saveDataAndSync();
-    };
-
-    document.getElementById('contactForm').onsubmit = (e) => {
-      e.preventDefault();
-      const vId = document.getElementById('vendorSelect').value;
-      const vObj = vendors.find(v => v.id === vId) || vendors[0];
-      const newLead = {
-        id: Date.now(),
-        name: document.getElementById('contactName').value.trim(),
-        vendorId: vObj.id,
-        vendorName: vObj.name,
-        phone: document.getElementById('contactPhone').value.trim(),
-        insta: document.getElementById('instaHandle').value.trim(),
-        eventType: document.getElementById('eventType').value,
-        weddingDate: document.getElementById('weddingDate').value,
-        venue: document.getElementById('venueLocation').value.trim(),
-        stage: document.getElementById('dealStage').value,
-        followUpDate: document.getElementById('followUpDate').value || todayStr,
-        value: parseFloat(document.getElementById('dealValue').value) || 0,
-        remarks: document.getElementById('contactNotes').value.trim()
-      };
-      contacts.unshift(newLead);
-      leadModal.classList.add('hidden');
-      saveDataAndSync();
-      document.getElementById('contactForm').reset();
-    };
-
-    document.getElementById('vendorWorkspaceSelect').onchange = (e) => { selectedVendorId = e.target.value; renderPipeline(); };
-    document.getElementById('searchInput').oninput = renderPipeline;
-    document.getElementById('stageFilterSelect').onchange = renderPipeline;
-    document.getElementById('sortBySelect').onchange = renderPipeline;
-
-    document.getElementById('toggleTableBtn').onclick = () => {
-      document.getElementById('tableViewContainer').classList.remove('hidden');
-      document.getElementById('kanbanViewContainer').classList.add('hidden');
-    };
-    document.getElementById('toggleKanbanBtn').onclick = () => {
-      document.getElementById('tableViewContainer').classList.add('hidden');
-      document.getElementById('kanbanViewContainer').classList.remove('hidden');
-      renderPipeline();
-    };
-
-    document.getElementById('sideNavPipelineBtn').onclick = () => {
-      document.getElementById('pipelinePageSection').classList.remove('hidden');
-      document.getElementById('financePageSection').classList.add('hidden');
-      document.getElementById('vendorsPageSection').classList.add('hidden');
-      document.getElementById('lostPageSection').classList.add('hidden');
-    };
-    document.getElementById('sideNavFinanceBtn').onclick = () => {
-      document.getElementById('pipelinePageSection').classList.add('hidden');
-      document.getElementById('financePageSection').classList.remove('hidden');
-      document.getElementById('vendorsPageSection').classList.add('hidden');
-      document.getElementById('lostPageSection').classList.add('hidden');
-      const won = contacts.filter(c => c.stage === 'Won');
-      const gross = won.reduce((s, c) => s + (Number(c.value)||0), 0);
-      document.getElementById('finGrossVolume').textContent = '₹' + gross.toLocaleString('en-IN');
-      document.getElementById('finAgencyComm').textContent = '₹' + (gross * 0.10).toLocaleString('en-IN');
-      document.getElementById('finAdvanceCollected').textContent = '₹' + won.reduce((s, c) => s + (Number(c.advance)||0), 0).toLocaleString('en-IN');
-      document.getElementById('finPendingDue').textContent = '₹' + Math.max(0, gross).toLocaleString('en-IN');
-    };
-    document.getElementById('sideNavVendorsBtn').onclick = () => {
-      document.getElementById('pipelinePageSection').classList.add('hidden');
-      document.getElementById('financePageSection').classList.add('hidden');
-      document.getElementById('vendorsPageSection').classList.remove('hidden');
-      document.getElementById('lostPageSection').classList.add('hidden');
-      document.getElementById('vendorsListContainer').innerHTML = vendors.map(v => `
-        <div class="p-3 border rounded-lg flex justify-between items-center text-xs bg-slate-50">
-          <div><b>${v.name}</b> <span class="text-slate-500">(${v.category})</span></div>
-          <button onclick="deleteVendor('${v.id}')" class="px-2.5 py-1 bg-red-100 text-red-700 font-bold rounded hover:bg-red-200">Delete Vendor</button>
-        </div>
-      `).join('');
-    };
-    document.getElementById('sideNavLostBtn').onclick = () => {
-      document.getElementById('pipelinePageSection').classList.add('hidden');
-      document.getElementById('financePageSection').classList.add('hidden');
-      document.getElementById('vendorsPageSection').classList.add('hidden');
-      document.getElementById('lostPageSection').classList.remove('hidden');
-      document.getElementById('lostTableBody').innerHTML = lostContacts.map(c => `
-        <tr class="hover:bg-slate-50">
-          <td class="py-3 px-4 font-bold">${c.name} <div class="text-[11px] text-slate-700 font-mono font-semibold">📞 ${c.phone||'-'}</div></td>
-          <td class="py-3 px-4"><span class="px-2 py-0.5 bg-indigo-50 text-indigo-700 font-semibold rounded">${c.eventType||'Wedding'}</span></td>
-          <td class="py-3 px-4 font-semibold text-red-600">${c.lostReason || 'Other'}</td>
-          <td class="py-3 px-4 text-slate-600">${c.lostRemarks || '-'}</td>
-          <td class="py-3 px-4 text-right"><button onclick="restoreLead(${c.id})" class="text-indigo-600 underline font-semibold">Restore</button></td>
-        </tr>
-      `).join('') || `<tr><td colspan="5" class="text-center py-4 text-slate-400">No lost leads archived.</td></tr>`;
-    };
-
-    window.restoreLead = function(id) {
-      const c = lostContacts.find(x => x.id === id);
-      if(c) {
-        c.stage = 'Lead In';
-        contacts.unshift(c);
-        lostContacts = lostContacts.filter(x => x.id !== id);
-        saveDataAndSync();
-      }
-    };
-
-    applyRolePermissions();
-    window.addEventListener('focus', checkCloudUpdates);
-    checkCloudUpdates();
-    renderPipeline();
-  </script>
-</body>
-</html>
+if(me&&!byId(live(D.users),me.id))me=null;
+me?enter(me):showAuth();sync();
+</script></body></html>
