@@ -60,7 +60,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=new Date().toLocaleDateString('en-CA'),money=n=>'₹'+(Number(n)||0).toLocaleString('en-IN');
 const fmt=d=>d?new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'No date';
-const ST=['Lead In','Contact Made','Follow Up','Meeting Scheduled','Need to Send Quote','Quote Sent','Contract Shared','Won'];
+const ST=['Lead In','Contact Made','Need to Send Quote','Quote Sent','Follow Up','Meeting Scheduled','Contract Shared','Won'];
 const SC={'Lead In':'bg-slate-100 text-slate-700','Contact Made':'bg-sky-100 text-sky-800','Follow Up':'bg-amber-100 text-amber-800','Meeting Scheduled':'bg-violet-100 text-violet-800','Need to Send Quote':'bg-orange-100 text-orange-800','Quote Sent':'bg-indigo-100 text-indigo-800','Contract Shared':'bg-teal-100 text-teal-800','Won':'bg-emerald-100 text-emerald-800'};
 const EV=['Wedding','Pre Wedding','Engagement','Birthday','Other'],CAT=['Photographer','Makeup Artist','Decorator','Planner','Venue','Other'],RS=['Budget Constraint','Booked Competitor','Ghost / Unresponsive','Date Unavailable','Other'],RATE=.1;
 const IN='w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-800/30 focus:border-rose-800';
@@ -76,6 +76,9 @@ const live=a=>a.filter(x=>!x.gone),byId=(a,id)=>a.find(x=>x.id==id),tc=o=>(o.u=D
 const vn=c=>(byId(D.vendors,c.vendorId)||{}).name||c.vendorName||'Unassigned',isAdmin=()=>me&&me.role=='admin';
 const leads=()=>live(D.contacts).filter(c=>!c.lost&&(ws=='ALL'||c.vendorId==ws)),lostL=()=>live(D.contacts).filter(c=>c.lost);
 const isDue=c=>c.stage!='Won'&&c.followUpDate&&c.followUpDate<=today;
+const wk=new Date(Date.now()+7*864e5).toLocaleDateString('en-CA'),fv=c=>c.followUpDate||'9999',wd=c=>c.weddingDate||'9999';
+const FU={due:isDue,over:c=>c.stage!='Won'&&c.followUpDate&&c.followUpDate<today,today:c=>c.stage!='Won'&&c.followUpDate==today,week:c=>c.stage!='Won'&&c.followUpDate>today&&c.followUpDate<=wk,none:c=>!c.followUpDate};
+const SORTS={d:(a,b)=>wd(a).localeCompare(wd(b)),dl:(a,b)=>(b.weddingDate||'').localeCompare(a.weddingDate||''),v:(a,b)=>(+b.value||0)-(+a.value||0),vl:(a,b)=>(+a.value||0)-(+b.value||0),n:(a,b)=>(a.name||'').localeCompare(b.name||''),f:(a,b)=>fv(a).localeCompare(fv(b)),new:(a,b)=>b.id-a.id,s:(a,b)=>ST.indexOf(a.stage)-ST.indexOf(b.stage)};
 const chip=s=>`<span class="px-2 py-0.5 rounded-md text-xs font-semibold ${SC[s]||SC['Lead In']}">${esc(s)}</span>`;
 function toast(t,bad){const d=document.createElement('div');d.className='px-4 py-2.5 rounded-lg text-sm font-medium text-white shadow-lg '+(bad?'bg-red-600':'bg-slate-900');d.textContent=t;$('#toast').append(d);setTimeout(()=>d.remove(),3200)}
 function badge(t,c){const b=$('#sb');b.textContent=t;b.className=`px-2.5 py-1 rounded-full text-xs font-semibold bg-${c}-100 text-${c}-800`}
@@ -103,15 +106,18 @@ pipeline:{t:'Pipeline',h:()=>`<div id="stats" class="grid grid-cols-2 lg:grid-co
 <div id="vt" class="inline-flex rounded-lg bg-slate-100 p-0.5 text-sm"><button data-act="vt" data-v="t">Table</button><button data-act="vt" data-v="k">Kanban</button></div>
 <input id="q" data-f placeholder="Search name, phone, venue, Instagram" class="${IN} !w-64">
 <select id="fs" data-f class="${IN} !w-auto"><option value="ALL">All stages</option>${ST.map(s=>`<option>${s}</option>`).join('')}</select>
-<select id="fu" data-f class="${IN} !w-auto"><option value="">Any follow-up</option><option value="due">Due or overdue</option></select>
-<select id="so" data-f class="${IN} !w-auto"><option value="d">Nearest event date</option><option value="v">Highest value</option><option value="n">Client name</option></select></div>
+<select id="fu" data-f class="${IN} !w-auto"><option value="">Any follow-up</option><option value="due">Due or overdue</option><option value="over">Overdue</option><option value="today">Due today</option><option value="week">Next 7 days</option><option value="none">No follow-up date</option></select>
+<select id="et" data-f class="${IN} !w-auto"><option value="">All event types</option>${EV.map(s=>`<option>${s}</option>`).join('')}</select>
+<label class="flex items-center gap-1 text-xs text-slate-500">Event from<input id="df" type="date" data-f class="${IN} !w-auto"></label><label class="flex items-center gap-1 text-xs text-slate-500">to<input id="dt" type="date" data-f class="${IN} !w-auto"></label>
+<label class="flex items-center gap-1 text-xs text-slate-500">Sort by<select id="so" data-f class="${IN} !w-auto"><option value="d">Event date, nearest first</option><option value="dl">Event date, latest first</option><option value="f">Follow-up date, earliest first</option><option value="v">Value, high to low</option><option value="vl">Value, low to high</option><option value="n">Client name, A to Z</option><option value="new">Recently added</option><option value="s">Stage order</option></select></label>
+<button data-act="clr" class="${BS}">Clear filters</button><span id="rc" class="text-sm text-slate-500 ml-auto"></span></div>
 <div id="tv" class="overflow-x-auto"><table class="w-full text-left text-sm"><thead><tr class="bg-slate-50 text-xs font-semibold text-slate-500 border-b border-slate-200"><th class="px-4 py-3">Client</th><th class="px-4 py-3">Event and vendor</th><th class="px-4 py-3">Venue and date</th><th class="px-4 py-3">Follow-up</th><th class="px-4 py-3">Stage</th><th class="px-4 py-3 text-right">Value</th><th class="px-4 py-3 text-right">Actions</th></tr></thead><tbody id="tb" class="divide-y divide-slate-100"></tbody></table></div>
 <div id="kv" class="hidden p-4 overflow-x-auto"></div></div>`,
 u(){const all=leads(),op=all.filter(c=>c.stage!='Won');
 $('#stats').innerHTML=[['Open leads',op.length,''],['Pipeline value',money(op.reduce((s,c)=>s+(+c.value||0),0)),'text-rose-800'],['Won deals',all.length-op.length,'text-emerald-700'],['Follow-ups due',op.filter(isDue).length,'text-amber-700','due']].map(([l,v,c,a])=>`<div ${a?`data-act="${a}"`:''} class="bg-white rounded-xl border border-slate-200 p-4 ${a?'cursor-pointer hover:border-slate-300':''}"><div class="text-sm text-slate-500">${l}</div><div class="text-2xl font-extrabold mt-1 ${c}">${v}</div></div>`).join('');
-const q=$('#q').value.toLowerCase(),fs=$('#fs').value,fu=$('#fu').value,so=$('#so').value;
-const r=all.filter(c=>(fs=='ALL'||c.stage==fs)&&(fu!='due'||isDue(c))&&(!q||[c.name,c.phone,c.venue,c.insta].some(x=>(x||'').toLowerCase().includes(q))));
-r.sort((a,b)=>so=='v'?(+b.value||0)-(+a.value||0):so=='n'?(a.name||'').localeCompare(b.name||''):(a.weddingDate||'9999').localeCompare(b.weddingDate||'9999'));
+const q=$('#q').value.toLowerCase(),fs=$('#fs').value,fu=$('#fu').value,et=$('#et').value,df=$('#df').value,dt=$('#dt').value,so=$('#so').value;
+const r=all.filter(c=>(fs=='ALL'||c.stage==fs)&&(!fu||FU[fu](c))&&(!et||(c.eventType||'Wedding')==et)&&(!df||(c.weddingDate&&c.weddingDate>=df))&&(!dt||(c.weddingDate&&c.weddingDate<=dt))&&(!q||[c.name,c.phone,c.venue,c.insta].some(x=>(x||'').toLowerCase().includes(q))));
+r.sort(SORTS[so]);$('#rc').textContent=`${r.length} of ${all.length} leads`;
 $('#tb').innerHTML=r.map(c=>{const[bt,bc]=fb(c);return`<tr data-act="edit" data-id="${c.id}" class="hover:bg-slate-50 cursor-pointer"><td class="px-4 py-3"><div class="font-semibold text-slate-900">${esc(c.name)}</div><div class="text-xs text-slate-500">${esc(c.phone||'No phone')}</div><div class="text-xs text-slate-500">${esc(c.insta||'')}</div></td>
 <td class="px-4 py-3"><div>${esc(c.eventType||'Wedding')}</div><div class="text-xs text-slate-500">${esc(vn(c))}</div></td><td class="px-4 py-3"><div>${esc(c.venue||'Venue not set')}</div><div class="text-xs text-slate-500">${fmt(c.weddingDate)}</div></td>
 <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-md text-xs font-semibold ${bc}">${bt}</span></td><td class="px-4 py-3"><select data-act="none" data-stage="${c.id}" class="rounded-md border-0 text-xs font-semibold py-1 ${SC[c.stage]||''}">${ST.map(s=>`<option ${s==c.stage?'selected':''}>${s}</option>`).join('')}</select></td>
@@ -161,7 +167,7 @@ $('#imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileRe
 document.addEventListener('click',async e=>{const a=e.target.closest('[data-act]');if(!a)return;const{act,id,p,v}=a.dataset,rec=()=>byId(D.contacts,id),
 A={go:()=>setPage(p),edit:()=>openLead(id),none:()=>0,newlead:()=>openLead(),lost:()=>openLost(id),lostfromedit:()=>{$('#ld').close();openLost(cur)},close:()=>a.closest('dialog').close(),
 restore:()=>{Object.assign(rec(),{lost:false,stage:'Lead In',followUpDate:today});tc(rec());save()},purge:()=>confirm('Delete this lead permanently?')&&(rec().gone=true,tc(rec()),save()),
-vt:()=>{vw=v;PG.pipeline.u()},due:()=>{$('#fu').value='due';PG.pipeline.u()},vnew:()=>openVendor(),vedit:()=>openVendor(id),
+vt:()=>{vw=v;PG.pipeline.u()},clr:()=>{$('#q').value=$('#fu').value=$('#et').value=$('#df').value=$('#dt').value='';$('#fs').value='ALL';$('#so').value='d';PG.pipeline.u()},due:()=>{$('#fu').value='due';PG.pipeline.u()},vnew:()=>openVendor(),vedit:()=>openVendor(id),
 vdel:()=>{const n=live(D.contacts).filter(c=>c.vendorId==id&&!c.lost).length;if(confirm(`Delete this vendor? ${n} open lead(s) will stay but show as Unassigned.`)){const x=byId(D.vendors,id);x.gone=true;tc(x);save()}},
 uadd:async()=>{const n=$('#tn').value.trim(),pw=$('#tp').value;if(!n||pw.length<6)return toast('Enter a username and a password of 6+ characters',1);if(live(D.users).some(u=>u.name.toLowerCase()==n.toLowerCase()))return toast('That username is taken',1);const salt=crypto.randomUUID();D.users.push(tc({id:'u'+Date.now(),name:n,role:$('#tr').value,salt,hash:await hash(pw,salt)}));$('#tn').value=$('#tp').value='';save();toast('User added')},
 udel:()=>{if(confirm('Remove this user?')){const u=byId(D.users,id);u.gone=true;tc(u);save()}},
